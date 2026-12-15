@@ -1,0 +1,767 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instrumentación y metodología del EEG</title><style>:root{color-scheme:light dark;--bg:#f4f6f7;--paper:#fff;--ink:#17262e;--muted:#52666e;--line:#dce4e7;--accent:#087e78;--soft:#eef7f6} @media(prefers-color-scheme:dark){:root{--bg:#11191e;--paper:#19252c;--ink:#e7eef0;--muted:#a8b8bf;--line:#35454d;--accent:#6dd2c6;--soft:#203b3d}}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}a{color:var(--accent);overflow-wrap:anywhere}header{padding:18px 24px;border-bottom:1px solid var(--line);background:var(--paper)}header b{font-size:14px;letter-spacing:.07em}header small{display:block;color:var(--muted)}.layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;padding:24px}aside{position:sticky;top:15px;align-self:start;max-height:94vh;overflow:auto;padding:16px;font-size:13px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}aside a{display:block;text-decoration:none;padding:5px 0;color:var(--muted);line-height:1.35}main{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,60px)}h1{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-.04em}h2{font-size:26px;margin:2.4em 0 .6em;border-top:1px solid var(--line);padding-top:1em;line-height:1.3}h3{font-size:20px;line-height:1.4;margin-top:1.7em}h4{font-size:17px}table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto;margin:20px 0}td,th{padding:9px 13px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}blockquote{margin:20px 0;border-left:3px solid var(--accent);padding:10px 18px;background:var(--soft)}.equation{overflow:auto;text-align:center;padding:12px}.equation svg{max-width:100%;height:auto}.lab{border:1px solid var(--line);border-radius:14px;padding:20px;margin:28px 0;background:var(--soft)}.lab h3{margin:5px 0 16px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--accent)}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}.controls label{font-size:14px;font-weight:600;display:block}.controls output{display:block;color:var(--accent)}input[type=range]{width:100%;accent-color:var(--accent)}select,button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px}button{cursor:pointer}select{display:block;width:100%}.metric{font-size:24px;font-weight:650;margin-top:20px;color:var(--accent)}.visual svg{width:100%;max-height:240px;display:block;fill:currentColor;font-size:12px}.visual small+svg{max-height:72px}.trace{stroke:var(--accent);stroke-width:1.8;fill:none}.secondary{stroke:#d47a52;stroke-dasharray:4 3}.gridline{stroke:currentColor;opacity:.18;fill:none}.channel{display:grid;grid-template-columns:90px 1fr 85px;align-items:center;font-size:12px}.channel svg{max-height:70px}fieldset{border:0;border-bottom:1px solid var(--line);margin:14px 0;padding:12px 0}legend{font-weight:600}.option{display:block;padding:5px}.feedback{color:var(--accent);font-size:14px}iframe{width:100%;height:970px;border:0;border-radius:10px}input[type=checkbox]{accent-color:var(--accent)}@media(max-width:850px){.layout{display:block;padding:10px}aside{position:static;max-height:220px;margin-bottom:12px}main{padding:18px}iframe{height:1050px}}@media print{aside,header,button,input,select{display:none}.layout{display:block}main{border:0;padding:0}}
+
+.lab svg{height:auto}.lab .result{padding:10px 0;font-weight:600}.lab select{max-width:100%}details{padding:12px;border:1px solid var(--line);border-radius:8px;margin:10px 0}summary{cursor:pointer;font-weight:600} .lab .note{font-size:13px;color:var(--muted)} .lab input[type=range]{display:block} .lab .visual{margin:12px 0} .lab .visual svg{max-height:300px} @media print{aside{display:none}.layout{display:block}main{border:0}.lab{break-inside:avoid}}</style></head><body><header><b>NEUROFISIOLOGÍA CLÍNICA · ELECTROENCEFALOGRAFÍA</b><small>Manual interactivo · Tema 02</small></header><div class="layout"><aside><strong>Índice del capítulo</strong><a href="#s1">1. Objetivos e indicación clínica</a><a href="#s2">2. Cadena de adquisición y seguridad</a><a href="#s3">3. Electrodos e interfaz piel-electrodo</a><a href="#s4">4. Impedancia, ruido y rechazo de modo común</a><a href="#s5">5. Sistema internacional de electrodos</a><a href="#s6">6. Montajes y referencias</a><a href="#s7">7. Amplificador, rango dinámico y digitalización</a><a href="#s8">8. Filtros: aplicación e interpretación</a><a href="#s9">9. Escalas, tiempo y medición de ondas</a><a href="#s10">10. Protocolo de EEG rutinario</a><a href="#s11">11. Hiperventilación (HV)</a><a href="#s12">12. Estimulación luminosa intermitente (ELI/IPS)</a><a href="#s13">13. EEG de sueño y privación de sueño</a><a href="#s14">14. Vídeo-EEG, poligrafía y eventos</a><a href="#s15">15. Artefactos y resolución de problemas</a><a href="#s16">16. EEG ambulatorio y monitorización prolongada</a><a href="#s17">17. EEG urgente y continuo en cuidados intensivos</a><a href="#s18">18. Adaptaciones pediátricas, neonatales y especiales</a><a href="#s19">19. Gestión de datos, calidad y reproducibilidad</a><a href="#s20">20. Informe neurofisiológico y casos prácticos</a><a href="#s21">21. Autoevaluación y competencias</a><a href="#s22">22. Bibliografía científica comentada</a><a href="#s23">Apéndice A. Formulario matemático</a><a href="#s24">Apéndice B. Abreviaturas y glosario</a></aside><main><div class="eyebrow">BIBLIOTECA CLÍNICA / TEMA 02</div><h1>Instrumentación y metodología de registro del EEG</h1><p>Manual de residencia · Perspectiva clínica y fundamentos de ingeniería biomédica.</p><blockquote>Objetivo: adquirir un EEG seguro, técnicamente interpretable y adecuado a la pregunta clínica. Los simuladores son modelos docentes sintéticos, no dispositivos médicos ni instrucciones para realizar pruebas de activación fuera del laboratorio.</blockquote><section id="s1"><h2>1. Objetivos e indicación clínica</h2><p>El EEG (electroencefalograma) registra diferencias de potencial cerebral mediante electrodos. En este capítulo la pregunta central es cómo obtener un registro técnicamente válido que responda a una pregunta clínica. Un equipo excelente no compensa una indicación incorrecta, una mala cobertura espacial o la ausencia de correlación electroclínica.</p>
+<h3>1.1. Selección de la modalidad</h3>
+<table>
+<thead>
+<tr>
+  <th>Pregunta clínica</th>
+  <th>Modalidad preferente</th>
+  <th>Limitación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Primera crisis no provocada</td>
+  <td>EEG de rutina, idealmente precoz</td>
+  <td>Un resultado normal no excluye epilepsia</td>
+</tr>
+<tr>
+  <td>Sospecha persistente con EEG negativo</td>
+  <td>EEG con sueño, repetido o ambulatorio</td>
+  <td>Elegir según semiología y frecuencia de eventos</td>
+</tr>
+<tr>
+  <td>Eventos paroxísticos de naturaleza incierta</td>
+  <td>Vídeo-EEG con captura del evento habitual</td>
+  <td>La ausencia de correlato superficial no excluye crisis focal</td>
+</tr>
+<tr>
+  <td>Alteración de conciencia en UCI</td>
+  <td>EEG urgente y valorar EEG continuo</td>
+  <td>Registro breve puede omitir crisis intermitentes</td>
+</tr>
+<tr>
+  <td>Evaluación prequirúrgica</td>
+  <td>Vídeo-EEG prolongado, eventualmente alta densidad o SEEG</td>
+  <td>El máximo superficial no identifica por sí solo zona epileptógena</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2. Antes de registrar</h3>
+<p>Revisar edad, motivo de petición, semiología, lateralidad, duración, recuperación, frecuencia, relación con sueño, medicación y última dosis, antecedentes quirúrgicos, neuroimagen, nivel de conciencia y capacidad de colaboración. Preguntar por contraindicaciones de maniobras de activación. En un paciente sedado documentar agente, dosis y horario; el EEG expresa tanto enfermedad como farmacología.</p>
+<blockquote>
+<p><strong>Perla clínica:</strong> no solicitar EEG para confirmar cualquier síncope típico ni utilizar una variante normal para justificar un diagnóstico de epilepsia. La interpretación debe responder a la probabilidad preprueba.</p>
+</blockquote>
+<h3>1.3. Rendimiento y duración</h3>
+<p>Burkholder et al. observaron que 81 de 426 pacientes con descargas interictales detectadas presentaron estas únicamente después de los primeros 30 minutos. Hernandez-Ronquillo et al. encontraron sensibilidades de 72%, 11% y 22% para EEG ambulatorio de 24 h, primer y segundo EEG rutinario, respectivamente, en adultos con primera crisis no provocada. Son resultados de poblaciones concretas, no probabilidades universales. [8,9]</p>
+<div data-lab="yield"></div>
+
+</section><section id="s2"><h2>2. Cadena de adquisición y seguridad</h2><h3>2.1. Arquitectura del electroencefalógrafo</h3>
+<p>Electrodo → interfaz electroquímica → entrada diferencial de alta impedancia → amplificación y acondicionamiento analógico → filtro antialiasing → conversión digital → almacenamiento de muestras → remontaje y visualización.</p>
+<p>El cabezal o headbox recibe las señales; algunos sistemas digitalizan junto al paciente para reducir la longitud de los conductores analógicos. Los canales auxiliares pueden compartir reloj con EEG, ECG (electrocardiograma), EOG (electrooculograma) y EMG (electromiograma). El vídeo exige sincronización temporal comprobable.</p>
+<h3>2.2. Seguridad eléctrica</h3>
+<p>Usar únicamente equipamiento médico autorizado, accesorios compatibles e instalación conforme al protocolo de electromedicina. El electrodo de tierra del equipo no debe improvisarse ni conectarse a una toma de tierra de red. La protección del paciente depende del aislamiento, límites de corrientes de fuga y diseño del instrumento. En UCI comprobar compatibilidad con otros dispositivos; durante procedimientos como desfibrilación seguir las instrucciones del fabricante y del equipo asistencial sin retrasar la atención urgente.</p>
+<h3>2.3. Calibración y verificación</h3>
+<p>La calibración instrumental utiliza una señal conocida para verificar ganancia, polaridad y tiempo. La comprobación biológica permite observar respuestas esperables, por ejemplo apertura ocular y parpadeos, pero no sustituye la verificación eléctrica. Antes de comenzar comprobar todos los canales, nombres, reloj, vídeo y escalas. Un canal plano puede indicar puente de gel, desconexión, saturación o actividad real reducida; no debe interpretarse sin verificar.</p>
+<table>
+<thead>
+<tr>
+  <th>Componente</th>
+  <th>Fallo típico</th>
+  <th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Electrodo</td>
+  <td>Contacto inestable</td>
+  <td>Revisar piel, gel, cable</td>
+</tr>
+<tr>
+  <td>Cabezal</td>
+  <td>Saturación o entrada desconectada</td>
+  <td>Revisar indicadores y conexión</td>
+</tr>
+<tr>
+  <td>ADC</td>
+  <td>Recorte por exceso de rango</td>
+  <td>Identificar causa y rango de entrada</td>
+</tr>
+<tr>
+  <td>Software</td>
+  <td>Filtro o montaje incorrecto</td>
+  <td>Volver a configuración estándar</td>
+</tr>
+<tr>
+  <td>Vídeo</td>
+  <td>Desfase respecto a EEG</td>
+  <td>Comprobar marca temporal y sincronización</td>
+</tr>
+</tbody>
+</table>
+</section><section id="s3"><h2>3. Electrodos e interfaz piel-electrodo</h2><h3>3.1. Tipos de electrodos</h3>
+<table>
+<thead>
+<tr>
+  <th>Tipo</th>
+  <th>Ventajas</th>
+  <th>Limitaciones</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Copa Ag/AgCl (plata/cloruro de plata)</td>
+  <td>Buena estabilidad electroquímica</td>
+  <td>Requiere preparación y pasta o gel</td>
+</tr>
+<tr>
+  <td>Copa de oro</td>
+  <td>Reutilizable según fabricante</td>
+  <td>Polarización y estabilidad dependientes del contacto</td>
+</tr>
+<tr>
+  <td>Gorro de electrodos</td>
+  <td>Rapidez y reproducibilidad</td>
+  <td>Ajuste anatómico, puentes de gel, presión</td>
+</tr>
+<tr>
+  <td>Electrodo seco</td>
+  <td>Preparación reducida</td>
+  <td>Contacto variable, sensible a movimiento</td>
+</tr>
+<tr>
+  <td>Aguja subdérmica</td>
+  <td>Uso seleccionado en entornos especiales</td>
+  <td>Invasiva; no es elección habitual en EEG rutinario</td>
+</tr>
+</tbody>
+</table>
+<p>El electrodo transforma la conducción iónica en electrónica. En la interfaz aparece un potencial de semicelda, que puede ser muy superior a la señal cerebral. Su variación produce deriva y artefactos. Ag/AgCl se aproxima a una interfaz poco polarizable, aunque no es ideal. Un modelo eléctrico incluye resistencia del electrolito, resistencia de transferencia de carga y capacitancia de doble capa; la piel añade otros elementos dependientes de frecuencia.</p>
+<h3>3.2. Preparación práctica</h3>
+<p>Medir y marcar primero; separar cabello, limpiar según protocolo, aplicar preparación cutánea suave si procede, colocar pasta conductora sin unir electrodos vecinos, fijar sin tensión y comprobar impedancias. Evitar abrasión excesiva, lesiones, presión prolongada y productos no autorizados. En neonatos o piel frágil adaptar el procedimiento. Desinfectar o desechar materiales de acuerdo con su clasificación y fabricante.</p>
+<h3>3.3. Puente de gel</h3>
+<p>Dos electrodos conectados por gel pueden mostrar señales casi idénticas y un canal bipolar aparentemente plano. Una impedancia aparentemente buena no descarta este problema. Revisar la distribución de gel, comparar canales referenciales y restablecer separación física.</p>
+<div data-lab="bridge"></div>
+
+</section><section id="s4"><h2>4. Impedancia, ruido y rechazo de modo común</h2><p>La impedancia Z es la oposición compleja a una corriente alterna; no equivale estrictamente a resistencia. Para una resistencia R en paralelo con una capacitancia C:</p>
+<div class="equation">Z = R/(1 + j·2πfRC)</div>
+R en ohmios (Ω), C en faradios (F), f en hercios (Hz), j unidad imaginaria. Su módulo disminuye al aumentar la frecuencia en este modelo. La medición del equipo suele realizarse con una pequeña señal de prueba; depende del método y no caracteriza toda la interfaz.
+
+<h3>4.1. Criterios prácticos</h3>
+<p>La guía IFCN/ILAE de 2023 propone preferentemente impedancias menores de 5 kΩ y acepta menores de 10 kΩ con equipos adecuados. Importa el equilibrio entre entradas y la calidad real. La impedancia muy baja también puede alertar de un cortocircuito. Ferree et al. estudiaron la relación entre impedancia y calidad con amplificadores de alta impedancia [6]. No extrapolar a cualquier equipo.</p>
+<h3>4.2. Divisor de tensión</h3>
+<p>Si la impedancia de entrada Zin es finita, la señal que llega al amplificador es aproximadamente Vmed = Vfuente · Zin/(Zin + Ze). Ze es la impedancia del electrodo. Dos contactos desiguales convierten parte del ruido común en señal diferencial. La simulación utiliza resistencias reales para aislar este mecanismo; no modela capacitancias parásitas ni cables.</p>
+<h3>4.3. CMRR (common-mode rejection ratio)</h3>
+<p>CMRR = 20 log10(Ad/Ac), expresado en decibelios (dB). Ad es ganancia diferencial; Ac ganancia de modo común. Un CMRR de 100 dB implica una relación ideal de 100 000:1. No es el rechazo efectivo completo del sistema conectado al paciente.</p>
+<div data-lab="cmrr"></div>
+
+<blockquote>
+<p><strong>En la sala:</strong> ante una interferencia de 50 Hz, inspeccionar contactos, cables, proximidad a equipos y referencia. No desconectar equipos médicos necesarios ni modificar conexiones de seguridad. Usar notch solo si persiste ruido relevante, documentándolo.</p>
+</blockquote>
+</section><section id="s5"><h2>5. Sistema internacional de electrodos</h2><h3>5.1. Referencias anatómicas</h3>
+<p>Nasion: depresión frontonasal. Inion: prominencia occipital externa. Puntos preauriculares: referencias bilaterales próximas a la raíz del arco cigomático. Las distancias se miden sobre la superficie de la cabeza, no en línea recta tridimensional.</p>
+<p>El sistema 10–20 utiliza proporciones de 10% y 20% de arcos craneales. En la línea sagital nasion–inion se sitúan Fpz al 10%, Fz al 30%, Cz al 50%, Pz al 70% y Oz al 90%. En el arco transversal preauricular se localiza Cz en el punto medio; C3/C4 quedan al 30/70% desde izquierda. La colocación completa exige también arcos laterales, simetría y comprobación de intersecciones.</p>
+<div data-lab="measure"></div>
+
+<h3>5.2. Nomenclatura</h3>
+<p>Fp frontopolar, F frontal, C central, T temporal, P parietal, O occipital, z línea media. Impares izquierda y pares derecha. T3/T4 históricos corresponden a T7/T8; T5/T6 a P7/P8. F9/F10, T9/T10 y P9/P10 integran las cadenas temporales inferiores recomendadas por IFCN [2]. Los 25 electrodos se refieren a los 19 habituales más seis inferiores, sin contar referencia y tierra.</p>
+<div data-lab="map"></div>
+
+<h3>5.3. 10–10, alta densidad y cobertura inferior</h3>
+<p>La extensión 10–10 añade posiciones intermedias; las matrices de 64–256 electrodos pueden mejorar el muestreo espacial y localización de fuentes, especialmente con modelo de cabeza individualizado. No garantizan localizar una fuente profunda. La cobertura inferior temporal mejora la posibilidad de reconocer actividad basal/anterior, sin equivaler a registro intracraneal. Un estudio reciente de comparación intraindividual de 19 frente a 25 electrodos estudia el incremento de detección de anomalías [3].</p>
+<blockquote>
+<p><strong>Perla clínica:</strong> ante sospecha temporal mesial y EEG normal, revisar cobertura, sueño y duración antes de concluir ausencia de actividad epileptiforme.</p>
+</blockquote>
+</section><section id="s6"><h2>6. Montajes y referencias</h2><h3>6.1. Adquisición frente a visualización</h3>
+<p>La mayoría de equipos digitales adquieren cada electrodo respecto a una referencia instrumental y permiten recalcular canales. Si xA = VA − VR y xB = VB − VR, entonces xA − xB = VA − VB. Esto solo es válido si las señales están disponibles, no saturadas y adquiridas de forma compatible. No se puede recuperar información nunca registrada.</p>
+<table>
+<thead>
+<tr>
+  <th>Montaje</th>
+  <th>Uso clínico</th>
+  <th>Trampa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Bipolar longitudinal</td>
+  <td>Gradientes anteroposteriores, inversión de fase</td>
+  <td>Cancelación de campos amplios</td>
+</tr>
+<tr>
+  <td>Bipolar transversal</td>
+  <td>Gradientes laterales, línea media</td>
+  <td>Depende de orientación del dipolo</td>
+</tr>
+<tr>
+  <td>Referencial común</td>
+  <td>Morfología y campo completo</td>
+  <td>Referencia contaminada</td>
+</tr>
+<tr>
+  <td>Promedio común</td>
+  <td>Mapas de potencial con buena cobertura</td>
+  <td>Distribución desigual, canales malos</td>
+</tr>
+<tr>
+  <td>Laplaciano</td>
+  <td>Realce de gradientes locales</td>
+  <td>Atenúa campos amplios/profundos</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2. Inversión de fase</h3>
+<p>Una inversión en canales contiguos señala un extremo local de potencial en el electrodo compartido, no demuestra una fuente debajo del electrodo. Un artefacto aislado puede reproducirla. En EEG clínico convencional la negatividad de la primera entrada suele representarse hacia arriba.</p>
+<div data-lab="montage"></div>
+
+<h3>6.3. Referencia activa</h3>
+<p>Si la referencia registra una punta, esta aparece con signo opuesto en todos los canales referenciales. Una distribución aparentemente generalizada puede ser consecuencia de una referencia activa. Comprobar montaje bipolar y otros referenciales. En promedio común excluir canales malos antes de calcularlo; documentar qué electrodos entraron en el promedio.</p>
+<h3>6.4. Secuencia de revisión</h3>
+<p>Comenzar con bipolar longitudinal, contrastar con referencial y transversal según patrón. Para un transitorio central, examinar línea media y campo positivo contralateral o frontal. En sospecha temporal, incluir cadena inferior cuando disponible. Las recomendaciones ACNS de montajes ofrecen un marco estandarizado [4].</p>
+</section><section id="s7"><h2>7. Amplificador, rango dinámico y digitalización</h2><h3>7.1. Ganancia y saturación</h3>
+<p>Vsalida = G(V1 − V2), donde G es ganancia adimensional. El amplificador requiere rango de entrada suficiente para potenciales de semicelda y artefactos. Si se supera el rango aparecen mesetas de recorte (<em>clipping</em>); la forma original no puede recuperarse mediante un cambio de sensibilidad.</p>
+<h3>7.2. Conversor analógico-digital (ADC)</h3>
+<p>Un ADC ideal de N bits dispone de 2^N niveles. Para rango total Vpp, el paso de cuantificación es Δ = Vpp/2^N. El error ideal de redondeo está entre −Δ/2 y +Δ/2. Si el ruido de cuantificación es uniforme, su valor eficaz es Δ/√12. El número efectivo de bits es menor que el nominal cuando existe ruido. No confundir rango de entrada con escala de pantalla.</p>
+<div data-lab="adc"></div>
+
+<h3>7.3. Muestreo y aliasing</h3>
+<p>El teorema de Nyquist-Shannon exige fs &gt; 2fmax para señales limitadas en banda. fs es frecuencia de muestreo y fmax la máxima frecuencia que se desea conservar. El filtro antialiasing analógico debe atenuar frecuencias que podrían plegarse dentro de la banda. A 256 Hz, Nyquist es 128 Hz: no significa que la banda útil se extienda sin distorsión hasta ese límite.</p>
+<div data-lab="alias"></div>
+
+<h3>7.4. Selección de parámetros</h3>
+<p>Para rutina, 256 Hz es el mínimo propuesto por IFCN/ILAE [1]; 512 Hz puede ofrecer margen para transitorios y análisis posteriores. Para oscilaciones de alta frecuencia o registros intracraneales se requieren protocolos de banda y muestreo específicos. Guardar la señal con banda suficientemente amplia; los filtros de visualización pueden cambiarse posteriormente, los de adquisición no son reversibles.</p>
+</section><section id="s8"><h2>8. Filtros: aplicación e interpretación</h2><h3>8.1. Tipos y nomenclatura</h3>
+<table>
+<thead>
+<tr>
+  <th>Filtro</th>
+  <th>Función</th>
+  <th>Riesgo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Paso alto (LFF)</td>
+  <td>Reduce deriva y actividad muy lenta</td>
+  <td>Ocultar delta o distorsionar ondas lentas</td>
+</tr>
+<tr>
+  <td>Paso bajo (HFF)</td>
+  <td>Reduce actividad rápida</td>
+  <td>Redondear puntas o esconder inicio ictal rápido</td>
+</tr>
+<tr>
+  <td>Notch</td>
+  <td>Atenúa frecuencia de red</td>
+  <td>Ringing y pérdida de señal próxima a 50 Hz</td>
+</tr>
+<tr>
+  <td>Antialiasing</td>
+  <td>Evita plegamiento espectral antes de ADC</td>
+  <td>Banda útil insuficiente si mal elegido</td>
+</tr>
+</tbody>
+</table>
+<p>Para un paso bajo de primer orden, |H(f)| = 1/√(1+(f/fc)²). Para paso alto, |H(f)| = 1/√(1+(fc/f)²). fc es frecuencia de corte a −3 dB para este modelo. La constante de tiempo τ = 1/(2πfc), en segundos. Un paso alto de 0,5 Hz corresponde a 0,318 s.</p>
+<h3>8.2. Fase, orden y artefactos</h3>
+<p>Un filtro causal puede introducir retardo dependiente de frecuencia. Un filtro digital aplicado hacia delante y atrás puede evitar desplazamiento neto de fase, pero modifica la respuesta en amplitud y puede producir actividad artificial antes de un transitorio. Los FIR (respuesta impulsional finita) e IIR (respuesta impulsional infinita) ofrecen diferentes compromisos de estabilidad, retardo y coste. Los filtros de orden elevado tienen transiciones más abruptas pero pueden generar oscilaciones alrededor de transitorios. Widmann et al. desarrollan estos problemas [7].</p>
+<div data-lab="filter"></div>
+
+<h3>8.3. Ajuste clínico</h3>
+<p>Usar inicialmente una banda de visualización de 0,5–70 Hz, revisar en banda más amplia si el equipo lo permite y modificar filtros de forma deliberada. No declarar desaparición de actividad patológica porque se ha elevado el paso alto. Registrar cuándo se modificaron ajustes, sobre todo si condicionan el informe. Para una sospecha de punta, comparar morfología original, campo, fondo y onda lenta posterior.</p>
+</section><section id="s9"><h2>9. Escalas, tiempo y medición de ondas</h2><p>La sensibilidad de pantalla se expresa en µV/mm. Una onda de 70 µV desde la línea basal ocupa 10 mm a 7 µV/mm y 5 mm a 14 µV/mm. Menor número de µV/mm significa mayor deflexión visual. La amplitud pico a pico no equivale a amplitud desde línea basal.</p>
+<p>La velocidad histórica en papel es 30 mm/s; a esa escala, 3 mm representan 100 ms. En pantalla digital suele elegirse una ventana de 10 s por página, ajustable. No asumir tamaño físico de los píxeles: utilizar marcas temporales y calibración del software.</p>
+<div data-lab="scale"></div>
+
+<h3>9.1. Medición práctica</h3>
+<p>Frecuencia f = ciclos/tiempo; periodo T = 1/f. Medir varios ciclos cuando el ritmo fluctúa. Duración de un transitorio desde inicio a final, con criterio consistente. Una punta convencional dura 20 a menos de 70 ms, una onda aguda 70–200 ms; la duración sola no prueba epileptogenicidad. Medir amplitud con referencia especificada. Cambiar montaje puede alterar amplitud y aspecto sin modificar la fuente.</p>
+</section><section id="s10"><h2>10. Protocolo de EEG rutinario</h2><h3>10.1. Preparación y registro basal</h3>
+<p>Identificación segura, explicación del procedimiento, cribado de contraindicaciones, revisión de medicación, medición y colocación, verificación técnica, registro de vigilia relajada con ojos abiertos y cerrados, maniobras indicadas, somnolencia o sueño si se consigue, revisión final. Anotar comandos, movimientos, conversación, eventos y fármacos con hora.</p>
+<h3>10.2. Parámetros de referencia</h3>
+<table>
+<thead>
+<tr>
+  <th>Parámetro</th>
+  <th>Orientación inicial basada en IFCN/ILAE [1]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cobertura</td>
+  <td>25 electrodos si es factible; 10–20 como alternativa</td>
+</tr>
+<tr>
+  <td>Impedancias</td>
+  <td>Idealmente &lt;5 kΩ; aceptables &lt;10 kΩ con calidad adecuada</td>
+</tr>
+<tr>
+  <td>Muestreo</td>
+  <td>≥256 Hz</td>
+</tr>
+<tr>
+  <td>Filtros de visualización</td>
+  <td>0,5–70 Hz</td>
+</tr>
+<tr>
+  <td>Duración de rutina</td>
+  <td>≥20 min de registro, sin preparación</td>
+</tr>
+<tr>
+  <td>Registro de sueño</td>
+  <td>≥30 min, sin preparación</td>
+</tr>
+<tr>
+  <td>Poligrafía</td>
+  <td>ECG; EOG/EMG según pregunta; vídeo sincronizado cuando sea relevante</td>
+</tr>
+</tbody>
+</table>
+<p>Estos son mínimos de consenso, no una duración óptima universal. El laboratorio puede programar más tiempo según indicación. Documentar si no se alcanza la duración útil o si falta sueño solicitado.</p>
+<h3>10.3. Activación y secuencia</h3>
+<p>En adultos la guía de 2023 favorece estimulación luminosa antes de hiperventilación con separación mínima de 3 min. Individualizar si el objetivo es dormir o existe contraindicación. La apertura y cierre de ojos permiten evaluar reactividad posterior y diferenciar fenómenos relacionados con cierre ocular. No forzar maniobras en paciente incapaz de colaborar.</p>
+<div data-lab="workflow"></div>
+
+</section><section id="s11"><h2>11. Hiperventilación (HV)</h2><h3>11.1. Fundamento</h3>
+<p>La ventilación alveolar aumentada reduce la presión arterial de CO₂, produce alcalosis respiratoria y vasoconstricción cerebral. Los cambios de excitabilidad y perfusión favorecen enlentecimiento fisiológico y pueden activar descargas generalizadas, especialmente ausencias. El grado de esfuerzo y la edad influyen; no existe una relación individual simple entre amplitud y CO₂.</p>
+<h3>11.2. Metodología y seguridad</h3>
+<p>Solo en entorno clínico supervisado, con protocolo y consentimiento aplicables. La recomendación habitual es al menos 3 min de respiración profunda y regular, documentando esfuerzo, con registro posterior durante al menos 2 min según IFCN/ILAE. El equipo asistencial decide prolongar o interrumpir conforme a indicación y tolerancia. No es una práctica para realizar en casa.</p>
+<p>Contraindicaciones recogidas en la guía [1]: drepanocitosis o rasgo falciforme, enfermedad/síndrome de moyamoya, malformaciones vasculares cerebrales (incluidos aneurismas), eventos cerebrovasculares recientes (últimos tres meses), hipertensión intracraneal, determinadas cardiopatías importantes (incluidos infarto y arritmias), enfermedad pulmonar grave y embarazo. Aplicar cribado local y valoración individual. Suspender ante deterioro clínico o crisis conforme al protocolo; priorizar seguridad.</p>
+<h3>11.3. Interpretación</h3>
+<p>El <em>build-up</em> fisiológico consiste en aumento de actividad lenta, a menudo generalizada, sin morfología epileptiforme definida. La actividad rítmica de gran amplitud inducida por HV puede asociarse a alteración de respuesta (HIHARS); no equivale automáticamente a ausencia epiléptica. La ausencia típica muestra complejos punta-onda generalizados con correlato clínico; realizar pruebas breves de respuesta y memoria si es seguro. Registrar recuperación del fondo y cualquier síntoma.</p>
+<div data-lab="hv"></div>
+
+</section><section id="s12"><h2>12. Estimulación luminosa intermitente (ELI/IPS)</h2><h3>12.1. Objetivo y preparación</h3>
+<p>La IPS (<em>intermittent photic stimulation</em>) estudia sensibilidad a estímulos visuales periódicos. Debe realizarse con fotoestimulador médico, personal entrenado, protocolo validado y supervisión. Revisar antecedentes de fotosensibilidad, crisis, contraindicaciones locales y consentimiento. La distancia, luminancia, condiciones oculares y frecuencias dependen del protocolo estandarizado [10]. No improvisar con pantallas o luces domésticas.</p>
+<h3>12.2. Respuestas</h3>
+<table>
+<thead>
+<tr>
+  <th>Patrón</th>
+  <th>Características</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Arrastre fótico (<em>photic driving</em>)</td>
+  <td>Ritmo occipital a frecuencia de estímulo o armónicos; fisiológico</td>
+</tr>
+<tr>
+  <td>Respuesta fotomiogénica</td>
+  <td>Actividad muscular anterior, temporalmente ligada al estímulo</td>
+</tr>
+<tr>
+  <td>Respuesta fotoparoxística (PPR)</td>
+  <td>Descargas epileptiformes inducidas por estímulo, de extensión variable</td>
+</tr>
+<tr>
+  <td>Crisis electroclínica</td>
+  <td>Correlación con manifestación clínica; requiere actuación y documentación</td>
+</tr>
+</tbody>
+</table>
+<p>La respuesta fotoparoxística no es equivalente a diagnóstico de epilepsia fotosensible sin contexto clínico. No esperar a que una respuesta generalizada se autosostenga para detener el estímulo. Seguir el algoritmo profesional y documentar frecuencia, condición ocular, distribución y duración.</p>
+<div data-lab="photic"></div>
+> El simulador muestra trazados estáticos, sin destellos, y no reproduce una prueba clínica de fotosensibilidad.
+
+</section><section id="s13"><h2>13. EEG de sueño y privación de sueño</h2><p>El sueño NREM (no REM) activa numerosas descargas interictales. Conviene distinguir el efecto de alcanzar sueño del efecto independiente de la privación, cuya magnitud varía entre estudios. El objetivo es obtener vigilia y sueño representativos, no inducir crisis innecesariamente.</p>
+<h3>13.1. Preparación</h3>
+<p>Explicar instrucciones institucionales de sueño según edad, comorbilidad y riesgo. Valorar transporte acompañado y evitar conducción si existe somnolencia o restricciones por crisis. No suspender medicación anticrisis por cuenta propia. La melatonina puede considerarse según protocolos pediátricos y prescripción; sedantes modifican EEG y requieren indicación y supervisión.</p>
+<h3>13.2. Elementos que documentar</h3>
+<p>N1: atenuación del ritmo posterior y theta; ondas del vértex. N2: husos y complejos K. N3: ondas lentas de gran amplitud. El sueño REM requiere integrar EOG y EMG; un EEG rutinario no sustituye una polisomnografía completa. Registrar estadios alcanzados y si las descargas se activan durante sueño. Diferenciar POSTS (transitorios occipitales positivos del sueño), ondas del vértex y husos de descargas patológicas.</p>
+<h3>13.3. Casos especiales</h3>
+<p>En sospecha de encefalopatía epiléptica con activación durante sueño, un registro corto puede ser insuficiente para caracterizar carga de punta-onda. Elegir registro prolongado y método explícito de cuantificación; no extrapolar un intervalo breve a toda la noche.</p>
+</section><section id="s14"><h2>14. Vídeo-EEG, poligrafía y eventos</h2><h3>14.1. Canales auxiliares</h3>
+<p>ECG identifica artefactos cardíacos y cambios de frecuencia durante eventos. EOG registra movimientos oculares; EMG de superficie permite estudiar inicio y patrón muscular. Para eventos motores usar al menos dos músculos si resulta indicado; elegir agonistas/antagonistas o músculos bilaterales según semiología. La colocación debe responder a la pregunta, no ser una rutina indiscriminada.</p>
+<h3>14.2. Captura de evento</h3>
+<p>Asegurar visibilidad de cara y extremidades, audio si autorizado, sincronía de reloj, acceso al botón de evento y anotación. Durante un episodio, si es seguro, valorar respuesta verbal, ejecución de órdenes simples, lenguaje y recuerdo posterior. No interferir con asistencia vital ni provocar eventos mediante maniobras no aprobadas. Confirmar con paciente/testigo si el evento es habitual.</p>
+<h3>14.3. Interpretación electroclínica</h3>
+<p>Establecer inicio clínico, inicio EEG, secuencia de signos, lateralidad, final, recuperación y cambios autonómicos. Si no existe correlato EEG, considerar artefactos, fuente profunda o pequeña y naturaleza no epiléptica; no concluir evento funcional solo por EEG negativo. En mioclonías, el EEG-EMG con promediado retrógrado puede detectar correlato cortical, con requisitos técnicos específicos.</p>
+<div data-lab="poly"></div>
+
+</section><section id="s15"><h2>15. Artefactos y resolución de problemas</h2><table>
+<thead>
+<tr>
+  <th>Artefacto</th>
+  <th>Pista</th>
+  <th>Comprobación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Parpadeo</td>
+  <td>Onda lenta frontopolar bilateral</td>
+  <td>Vídeo y EOG</td>
+</tr>
+<tr>
+  <td>Mirada lateral</td>
+  <td>Polaridad opuesta en regiones laterales anteriores</td>
+  <td>Pedir movimiento si procede</td>
+</tr>
+<tr>
+  <td>EMG</td>
+  <td>Actividad rápida irregular, temporal/frontal</td>
+  <td>Relajación, vídeo, canal muscular</td>
+</tr>
+<tr>
+  <td>ECG</td>
+  <td>Transitorios regulares ligados a QRS</td>
+  <td>Canal ECG</td>
+</tr>
+<tr>
+  <td>Pulso</td>
+  <td>Desplazamiento lento posterior al QRS</td>
+  <td>Revisar electrodo sobre arteria</td>
+</tr>
+<tr>
+  <td>Sudor</td>
+  <td>Deriva infralenta</td>
+  <td>Condiciones ambientales, piel</td>
+</tr>
+<tr>
+  <td>Electrodo pop</td>
+  <td>Transitorio abrupto en canales compartidos</td>
+  <td>Revisar referencia, impedancia, cable</td>
+</tr>
+<tr>
+  <td>Puente de gel</td>
+  <td>Señales vecinas casi idénticas</td>
+  <td>Comparación referencial</td>
+</tr>
+<tr>
+  <td>Red eléctrica</td>
+  <td>Oscilación regular 50 Hz</td>
+  <td>Contacto, entorno, espectro</td>
+</tr>
+<tr>
+  <td>Movimiento</td>
+  <td>Señal irregular asociada a movimiento</td>
+  <td>Vídeo y anotaciones</td>
+</tr>
+</tbody>
+</table>
+<h3>15.1. Estrategia de resolución</h3>
+<p>Identificar patrón → comprobar distribución en otro montaje → buscar correlato poligráfico o vídeo → inspeccionar calidad técnica → corregir causa → verificar que desaparece el artefacto sin perder señal fisiológica. No borrar segmentos indiscriminadamente. Conservar señal original y marcar intervalos no interpretables.</p>
+<div data-lab="artifact"></div>
+
+<h3>15.2. Particularidades en UCI</h3>
+<p>Ventilación mecánica, bombas, colchones, movimientos de personal y dispositivos de asistencia circulatoria pueden producir ritmos repetitivos. La periodicidad estricta y su relación con otros dispositivos orientan, pero no prueban origen extracerebral. Coordinar con personal responsable sin desconectar soporte vital. Los algoritmos automáticos son auxiliares, no sustituyen inspección del EEG crudo [11].</p>
+</section><section id="s16"><h2>16. EEG ambulatorio y monitorización prolongada</h2><h3>16.1. Ambulatorio</h3>
+<p>Permite muestrear vigilia, sueño y entorno habitual durante uno o varios días. Es útil para aumentar rendimiento interictal y capturar eventos frecuentes. Preparar instrucciones sobre cuidado del equipo, diario, botón de evento y contacto ante problemas. La ausencia de vídeo o su cobertura parcial reduce la capacidad de caracterizar eventos motores y conductuales.</p>
+<h3>16.2. Unidad de vídeo-EEG</h3>
+<p>La monitorización hospitalaria permite observación, evaluación semiológica y adaptación terapéutica por equipo especializado. Cualquier reducción de medicación requiere prescripción, evaluación de riesgo y plan de rescate institucional. Documentar indicación, objetivos, número de eventos habituales, calidad, complicaciones y conclusión. El consenso ILAE/IFCN de 2022 es referencia [12].</p>
+<h3>16.3. Elección basada en pregunta</h3>
+<p>En sospecha de epilepsia sin eventos diarios puede ser más útil aumentar duración/sueño que insistir en un registro breve idéntico. En eventos de naturaleza incierta interesa captura con vídeo y semiología. En presurgical, integrar múltiples modalidades; el EEG superficial no delimita por sí solo zona epileptógena.</p>
+</section><section id="s17"><h2>17. EEG urgente y continuo en cuidados intensivos</h2><p>El cEEG (EEG continuo) está indicado especialmente cuando existe sospecha de crisis no convulsivas, alteración persistente tras estatus convulsivo, lesión cerebral aguda con deterioro de conciencia o necesidad de monitorizar tratamiento de estatus. El consenso ACNS propone frecuentemente al menos 24 h iniciales, ampliables según riesgo [13].</p>
+<h3>17.1. Técnica</h3>
+<p>Montaje con cobertura suficiente, ECG y vídeo si factible, fijación compatible con piel y cuidados, comprobaciones periódicas, coordinación con neuroimagen y procedimientos. Montajes reducidos pueden servir para cribado urgente si no hay otra opción, pero pierden sensibilidad espacial; ampliar cuanto sea factible. Documentar sedación, temperatura, estímulos, manipulación y cambios clínicos.</p>
+<h3>17.2. Lectura y comunicación</h3>
+<p>Revisar fondo, continuidad, simetría, reactividad, actividad rítmica/periódica y crisis. Usar terminología ACNS 2021 [14]. Una crisis electrográfica exige descargas epileptiformes &gt;2,5 Hz durante ≥10 s o evolución definida durante ≥10 s. Estatus electrográfico: crisis continua ≥10 min o carga ictal ≥20% de cualquier hora. Los criterios electroclínicos pueden diferir. El continuo ictal-interictal no equivale automáticamente a estatus.</p>
+<div data-lab="burden"></div>
+
+<h3>17.3. Tendencias cuantitativas</h3>
+<p>La densidad espectral, amplitud integrada y detección automatizada ayudan a seleccionar segmentos para revisión. Confirmar siempre eventos en señal cruda; artefactos y cambios de sedación alteran tendencias. La monitorización no implica vigilancia humana ininterrumpida; acordar frecuencia de revisión, alertas, responsables y comunicación urgente de hallazgos.</p>
+</section><section id="s18"><h2>18. Adaptaciones pediátricas, neonatales y especiales</h2><h3>18.1. Pediatría</h3>
+<p>La maduración modifica fondo, amplitud, sueño y reactividad. Ajustar preparación a edad y colaboración, procurar presencia de acompañante según protocolo y evitar maniobras coercitivas. Una cabeza pequeña no justifica automáticamente reducir el número de electrodos: el cráneo fino permite mayor detalle espacial [2]. Interpretar con edad cronológica y, en lactantes prematuros, edad posmenstrual pertinente.</p>
+<h3>18.2. Neonatal</h3>
+<p>Requiere protocolo específico con montaje, poligrafía, duración, criterios de continuidad y sueño adaptados. El EEG de amplitud integrada (aEEG) es una tendencia útil pero no sustituye EEG multicanal para detectar todas las crisis. No aplicar sin adaptación los criterios de EEG rutinario adulto.</p>
+<h3>18.3. Defectos craneales y cuidados especiales</h3>
+<p>Craneotomías modifican atenuación y producen ritmo de brecha, con mayor amplitud y contornos agudos. Documentar defecto y localización. En pacientes con heridas, drenajes o restricciones de posicionamiento coordinar colocación segura y señalar electrodos omitidos o desplazados. No interpretar asimetrías sin considerar estas limitaciones.</p>
+<h3>18.4. Registros con finalidad específica</h3>
+<p>EEG en anestesia, monitorización de muerte encefálica cuando proceda según normativa y protocolo, EEG intracraneal y TMS-EEG (estimulación magnética transcraneal combinada con EEG) requieren estándares propios. Un EEG de rutina no basta para certificar ausencia de actividad cerebral ni sustituye los procedimientos legales aplicables.</p>
+</section><section id="s19"><h2>19. Gestión de datos, calidad y reproducibilidad</h2><h3>19.1. Señal original y metadatos</h3>
+<p>Conservar datos originales, frecuencia de muestreo, filtros de adquisición, lista de electrodos, referencia, impedancias, eventos, reloj, vídeo, medicación y ajustes de visualización relevantes. Exportar a EDF/EDF+ (European Data Format) si se dispone de exportación validada; comprobar unidades, etiquetas, duración, anotaciones y canales. La exportación puede perder vídeo o metadatos propietarios.</p>
+<h3>19.2. Investigación</h3>
+<p>BIDS (Brain Imaging Data Structure) permite organizar datos y metadatos para reproducibilidad. Distinguir electrodo de canal, registrar referencia, coordenadas, frecuencia de muestreo, filtros y canales malos. MNE-Python permite leer muchos formatos, remontar y analizar señal. La conversión de unidades es crítica: muchos programas utilizan voltios internamente, de modo que 1 µV = 10⁻⁶ V.</p>
+<h3>19.3. Protección de datos</h3>
+<p>Los registros clínicos, vídeo y metadatos pueden identificar al paciente. No publicar archivos reales en GitHub ni en Notion personal sin autorización institucional. La seudonimización no equivale a anonimización. Usar trazados sintéticos o recursos públicos autorizados para este manual.</p>
+<h3>19.4. Indicadores de calidad</h3>
+<p>Porcentaje de registros completos, duración útil, electrodos ausentes, frecuencia de artefactos, captura de sueño cuando indicado, tiempo de comunicación de hallazgos urgentes, concordancia entre lectores y motivos de repetición. Usar auditoría para mejorar procesos, no para penalizar casos complejos sin contexto.</p>
+</section><section id="s20"><h2>20. Informe neurofisiológico y casos prácticos</h2><h3>20.1. Estructura del informe</h3>
+<p>Historia e indicación; técnica (montaje, duración, vigilancia, canales auxiliares, activaciones, limitaciones); descripción del fondo, sueño, anomalías focales/generalizadas, transitorios y eventos; impresión diagnóstica y correlación clínica. Separar observaciones de inferencias. Los estándares SCORE y ACNS ofrecen vocabulario y organización [15–17].</p>
+<h3>20.2. Modelos de informe (ficticios)</h3>
+<p><strong>Normal:</strong> EEG de 30 min en vigilia y somnolencia, cobertura 10–20 y ECG. Ritmo posterior de 10 Hz simétrico y reactivo. Atenuación fisiológica en somnolencia. Sin anomalías focales persistentes ni descargas epileptiformes. Conclusión: normal para edad y vigilancia; no excluye epilepsia.</p>
+<p><strong>Limitado:</strong> Registro de 20 min con artefacto muscular bitemporal persistente y ausencia de sueño. Fondo posterior evaluable y reactivo. No se identifican descargas epileptiformes en segmentos interpretables. Conclusión: estudio limitado para valorar regiones temporales; considerar repetición si persiste indicación.</p>
+<p><strong>Focal:</strong> Actividad delta polimorfa intermitente en región temporal izquierda, reproducible en montajes bipolar y referencial. Sin evolución ictal. Conclusión: disfunción focal temporal izquierda inespecífica; correlacionar con clínica y neuroimagen.</p>
+<h3>20.3. Casos de razonamiento</h3>
+<details><summary>Caso A · Falsa inversión de fase</summary>Una punta aparece exclusivamente en F3–C3 y C3–P3, con signos opuestos. En referencial, C3 muestra un salto abrupto sin campo vecino. Revisar contacto y cable de C3; el hallazgo favorece artefacto, aunque una fuente focal no se excluye por una sola característica.</details>
+<details><summary>Caso B · Actividad lenta que desaparece</summary>Al subir paso alto de 0,5 a 5 Hz desaparece delta temporal. El cambio es instrumental, no recuperación cerebral. Volver a banda inicial, revisar morfología y distribución.</details>
+<details><summary>Caso C · Crisis sospechosa sin EEG</summary>Evento motor breve habitual sin cambio superficial claro, con abundante EMG. Describir semiología y limitación; no clasificar automáticamente como funcional. Considerar vídeo-EEG prolongado y montaje ampliado según sospecha.</details>
+<details><summary>Caso D · UCI</summary>Paciente confuso tras estatus convulsivo, EEG de 20 minutos sin crisis. La muestra breve no excluye crisis intermitentes; valorar monitorización continua y comunicación con equipo responsable.</details>
+<details><summary>Caso E · Referencia contaminada</summary>Transitorio idéntico en todos los canales referenciales desaparece en bipolar. Investigar referencia activa o artefacto común antes de etiquetar descarga generalizada.</details>
+
+</section><section id="s21"><h2>21. Autoevaluación y competencias</h2><p>Cuestionario autocorregible de opción única. Todas las situaciones son ficticias. Los resultados son formativos, no acreditan competencia profesional.</p>
+<div id="quiz"></div>
+### Lista de competencias
+<div id="checklist"></div>
+
+</section><section id="s22"><h2>22. Bibliografía científica comentada</h2><p>Revisión narrativa dirigida a práctica clínica y fundamentos técnicos; no revisión sistemática PRISMA. Se priorizaron guías, estudios de rendimiento y revisiones metodológicas. Consulta: diciembre de 2026. Los estándares son documentos de referencia y deben complementarse con protocolos del centro y revisiones posteriores.</p>
+<ol>
+<li><p><a href="https://doi.org/10.1016/j.clinph.2023.01.002">Peltola ME, et al. Routine and sleep EEG: Minimum recording standards of the IFCN and ILAE. Clin Neurophysiol. 2023;147:108–120.</a> — Lectura imprescindible: adquisición, duración, sueño y activación; recomendaciones de consenso.</p>
+</li>
+<li><p><a href="https://doi.org/10.1016/j.clinph.2017.06.254">Seeck M, et al. The standardized EEG electrode array of the IFCN. Clin Neurophysiol. 2017;128:2070–2077.</a> — Posicionamiento y cobertura inferior temporal.</p>
+</li>
+<li><p><a href="https://pubmed.ncbi.nlm.nih.gov/41056085/">Closing the temporal blind spot: Six additional electrodes increase patient-level EEG abnormality detection.</a> — Estudio comparativo reciente de cobertura de 19 y 25 electrodos.</p>
+</li>
+<li><p><a href="https://pubmed.ncbi.nlm.nih.gov/27482795/">ACNS Guideline 3: A Proposal for Standard Montages to Be Used in Clinical EEG. 2016.</a> — Montajes clínicos.</p>
+</li>
+<li><p><a href="https://doi.org/10.1684/epd.2020.1217">Beniczky S, Schomer DL. Electroencephalography: basic biophysical and technological aspects important for clinical applications. 2020.</a> — Puente entre física e interpretación.</p>
+</li>
+<li><p><a href="https://pubmed.ncbi.nlm.nih.gov/11222977/">Ferree TC, et al. Scalp electrode impedance, infection risk, and EEG data quality. Clin Neurophysiol. 2001.</a> — Impedancia y calidad de adquisición.</p>
+</li>
+<li><p><a href="https://doi.org/10.1016/j.jneumeth.2014.08.002">Widmann A, Schröger E, Maess B. Digital filter design for electrophysiological data: a practical approach. J Neurosci Methods. 2015.</a> — Distorsión temporal y espectral.</p>
+</li>
+<li><p><a href="https://doi.org/10.1212/WNL.0000000000002592">Burkholder DB, et al. Routine vs extended outpatient EEG for the detection of interictal epileptiform discharges. Neurology. 2016.</a> — Rendimiento de registros extendidos.</p>
+</li>
+<li><p><a href="https://doi.org/10.1212/CPJ.0000000000200160">Hernandez-Ronquillo L, et al. Diagnostic Accuracy of Ambulatory EEG vs Routine EEG in Patients With First Single Unprovoked Seizure. 2023.</a> — Comparación de modalidades.</p>
+</li>
+<li><p><a href="https://doi.org/10.1111/j.1528-1167.2011.03319.x">Kasteleijn-Nolst Trenité D, et al. Methodology of photic stimulation revisited. Epilepsia. 2012;53:16–24.</a> — Algoritmo de estimulación luminosa.</p>
+</li>
+<li><p><a href="https://doi.org/10.1002/epd2.20040">Normal variants and artifacts: Importance in EEG interpretation. Epileptic Disord. 2023.</a> — Reconocimiento de imitadores y artefactos.</p>
+</li>
+<li><p><a href="https://pubmed.ncbi.nlm.nih.gov/34955428/">Tatum WO, et al. Minimum standards for inpatient long-term video-EEG monitoring. 2022.</a> — Monitorización hospitalaria.</p>
+</li>
+<li><p><a href="https://doi.org/10.1097/WNP.0000000000000166">Herman ST, et al. Consensus Statement on Continuous EEG in Critically Ill Adults and Children, Part I. 2015.</a> — Indicaciones y duración de cEEG.</p>
+</li>
+<li><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8135051/">Hirsch LJ, et al. ACNS Standardized Critical Care EEG Terminology: 2021 Version.</a> — Nomenclatura de UCI.</p>
+</li>
+<li><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6123891/">Kane N, et al. A revised glossary of terms most commonly used by clinical electroencephalographers. 2017.</a> — Glosario clínico.</p>
+</li>
+<li><p><a href="https://doi.org/10.1016/j.clinph.2017.07.418">Standardized computer-based organized reporting of EEG: SCORE – Second version. 2017.</a> — Informes estructurados.</p>
+</li>
+<li><p><a href="https://pubmed.ncbi.nlm.nih.gov/27482790/">Tatum WO, et al. ACNS Guideline 7: Guidelines for EEG Reporting. 2016.</a> — Redacción de informes.</p>
+</li>
+<li><p><a href="https://pubmed.ncbi.nlm.nih.gov/27482788/">ACNS Guideline 1: Minimum Technical Requirements for Performing Clinical EEG. 2016.</a> — Requisitos técnicos complementarios.</p>
+</li>
+<li><p><a href="https://pubmed.ncbi.nlm.nih.gov/27482787/">ACNS Guideline 4: Recording Clinical EEG on Digital Media. 2016.</a> — Adquisición, almacenamiento y visualización.</p>
+</li>
+<li><p><a href="https://bids-specification.readthedocs.io/en/stable/modality-specific-files/electroencephalography.html">BIDS: Electroencephalography specification.</a> — Estándar de metadatos para investigación.</p>
+</li>
+</ol>
+</section><section id="s23"><h2>Apéndice A. Formulario matemático</h2><table>
+<thead>
+<tr>
+  <th>Expresión</th>
+  <th>Variables y unidades</th>
+  <th>Aplicación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VAB = VA − VB</td>
+  <td>Potenciales V en µV</td>
+  <td>Montaje diferencial</td>
+</tr>
+<tr>
+  <td>Z = R/(1+j2πfRC)</td>
+  <td>R Ω, C F, f Hz, j² = −1</td>
+  <td>Interfaz RC paralela</td>
+</tr>
+<tr>
+  <td>Vmed = Vfuente·Zin/(Zin+Ze)</td>
+  <td>Zin y Ze en Ω</td>
+  <td>Divisor de tensión</td>
+</tr>
+<tr>
+  <td>CMRR = 20 log10(Ad/Ac)</td>
+  <td>Ganancias adimensionales; resultado dB</td>
+  <td>Rechazo modo común</td>
+</tr>
+<tr>
+  <td>Δ = Vpp/2^N</td>
+  <td>Vpp rango total en V o µV; N bits</td>
+  <td>Cuantificación ideal</td>
+</tr>
+<tr>
+  <td>fs &gt; 2fmax</td>
+  <td>Frecuencias Hz</td>
+  <td>Muestreo de señal limitada en banda</td>
+</tr>
+<tr>
+  <td>falias = abs(f−round(f/fs)·fs)</td>
+  <td>Hz</td>
+  <td>Frecuencia aparente de una sinusoide</td>
+</tr>
+<tr>
+  <td>τ = 1/(2πfc)</td>
+  <td>τ s, fc Hz</td>
+  <td>Filtro paso alto de primer orden</td>
+</tr>
+<tr>
+  <td>H (módulo) = 1/√(1+(f/fc)²)</td>
+  <td>f y fc Hz; H adimensional</td>
+  <td>Paso bajo de primer orden</td>
+</tr>
+<tr>
+  <td>d = A/S</td>
+  <td>d mm, A µV, S µV/mm</td>
+  <td>Deflexión visual</td>
+</tr>
+<tr>
+  <td>T = 1/f</td>
+  <td>T s, f Hz</td>
+  <td>Periodo</td>
+</tr>
+<tr>
+  <td>Carga = tiempo ictal/ventana ×100</td>
+  <td>Tiempos en mismas unidades</td>
+  <td>Porcentaje de carga ictal</td>
+</tr>
+</tbody>
+</table>
+<p>Prefijos: m = mili (10⁻³), µ = micro (10⁻⁶), k = kilo (10³), M = mega (10⁶). No confundir mV y µV: 1 mV = 1000 µV. En un modelo resistivo, ley de Ohm V = IR (I en amperios).</p>
+</section><section id="s24"><h2>Apéndice B. Abreviaturas y glosario</h2><table>
+<thead>
+<tr>
+  <th>Sigla</th>
+  <th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>EEG / cEEG / aEEG</td>
+  <td>Electroencefalograma / continuo / de amplitud integrada</td>
+</tr>
+<tr>
+  <td>IFCN</td>
+  <td>International Federation of Clinical Neurophysiology</td>
+</tr>
+<tr>
+  <td>ILAE</td>
+  <td>International League Against Epilepsy</td>
+</tr>
+<tr>
+  <td>ACNS</td>
+  <td>American Clinical Neurophysiology Society</td>
+</tr>
+<tr>
+  <td>ADC</td>
+  <td>Conversor analógico-digital</td>
+</tr>
+<tr>
+  <td>CMRR</td>
+  <td>Common-mode rejection ratio, rechazo de modo común</td>
+</tr>
+<tr>
+  <td>LFF / HFF</td>
+  <td>Low / high frequency filter (paso alto / paso bajo respectivamente)</td>
+</tr>
+<tr>
+  <td>FIR / IIR</td>
+  <td>Filtro de respuesta impulsional finita / infinita</td>
+</tr>
+<tr>
+  <td>ECG / EOG / EMG</td>
+  <td>Electrocardiograma / electrooculograma / electromiograma</td>
+</tr>
+<tr>
+  <td>HV</td>
+  <td>Hiperventilación</td>
+</tr>
+<tr>
+  <td>IPS / ELI</td>
+  <td>Estimulación luminosa intermitente</td>
+</tr>
+<tr>
+  <td>PPR</td>
+  <td>Respuesta fotoparoxística</td>
+</tr>
+<tr>
+  <td>HIHARS</td>
+  <td>Hyperventilation-induced high-amplitude rhythmic slowing</td>
+</tr>
+<tr>
+  <td>NREM / REM</td>
+  <td>Sueño sin / con movimientos oculares rápidos</td>
+</tr>
+<tr>
+  <td>POSTS</td>
+  <td>Positive occipital sharp transients of sleep</td>
+</tr>
+<tr>
+  <td>SEEG</td>
+  <td>Estereoelectroencefalografía</td>
+</tr>
+<tr>
+  <td>UCI</td>
+  <td>Unidad de cuidados intensivos</td>
+</tr>
+<tr>
+  <td>SCORE</td>
+  <td>Standardized Computer-based Organized Reporting of EEG</td>
+</tr>
+<tr>
+  <td>EDF / EDF+</td>
+  <td>European Data Format y extensión con anotaciones</td>
+</tr>
+<tr>
+  <td>BIDS</td>
+  <td>Brain Imaging Data Structure</td>
+</tr>
+<tr>
+  <td>TMS-EEG</td>
+  <td>Estimulación magnética transcraneal con EEG</td>
+</tr>
+<tr>
+  <td>QRS</td>
+  <td>Complejo de despolarización ventricular del ECG</td>
+</tr>
+<tr>
+  <td>Ag/AgCl</td>
+  <td>Plata/cloruro de plata</td>
+</tr>
+<tr>
+  <td>PDR</td>
+  <td>Ritmo dominante posterior</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Referencia:</strong> entrada respecto a la cual se mide el potencial. <strong>Tierra del paciente:</strong> conexión específica de seguridad y control de modo común según diseño del equipo; no es referencia de medida necesariamente. <strong>Montaje:</strong> conjunto de diferencias de potencial. <strong>Artefacto:</strong> señal no atribuible al proceso cerebral que se pretende estudiar. <strong>Campo eléctrico EEG:</strong> distribución espacial de potenciales en uso clínico; no confundir con el vector físico E = −∇V.</p>
+</section></main></div><script>'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const sin=(f,t)=>Math.sin(2*Math.PI*f*t), gauss=(t,c,w)=>Math.exp(-Math.pow((t-c)/w,2)); // rewritten below for exponent precedence
+const fmt=(x,n=2)=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:n,minimumFractionDigits:n});
+function range(key,label,min,max,step,value,unit=''){return {key,label,min,max,step,value,unit};}
+function choice(key,label,options,value=options[0][0]){return {key,label,options,value};}
+function graph(traces,seconds=2,scale=1){let w=720,h=90, rows=traces.length;return `<svg viewBox="0 0 ${w} ${h*rows+22}" role="img" aria-label="Trazados sintéticos">${traces.map((a,j)=>{let y=j*h+45;return `<text x="4" y="${y-22}" font-size="11">${a[0]}</text>${Array.from({length:11},(_,i)=>`<line x1="${100+i*60}" y1="${j*h+5}" x2="${100+i*60}" y2="${j*h+85}" class="gridline"/>`).join('')}<line x1="100" x2="700" y1="${y}" y2="${y}" class="gridline"/><path class="trace ${a[2]||''}" d="${Array.from({length:1201},(_,i)=>{let t=i/1200*seconds,v=a[1](t);return `${i?'L':'M'}${(100+i/2).toFixed(2)},${(y+Math.max(-38,Math.min(38,v*scale))).toFixed(2)}`}).join(' ')}"/>`}).join('')}<text x="100" y="${h*rows+14}">0 s</text><text x="700" y="${h*rows+14}" text-anchor="end">${seconds} s</text></svg>`}
+function lab(id,title,desc,fields,render){let root=$(`[data-lab="${id}"]`);if(!root)return;root.className='lab';root.innerHTML=`<div class="eyebrow">LABORATORIO INTERACTIVO</div><h3>${title}</h3><p>${desc}</p><div class="controls">${fields.map(f=>`<label>${f.label}${f.options?`<select data-key="${f.key}">${f.options.map(([v,l])=>`<option value="${v}" ${v===f.value?'selected':''}>${l}</option>`).join('')}</select>`:`<output data-out="${f.key}"></output><input type="range" data-key="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.value}">`}</label>`).join('')}</div><div class="result" aria-live="polite"></div><div class="visual"></div><button type="button">Restablecer</button>`;let refresh=()=>{let v={};fields.forEach(f=>{let e=$(`[data-key="${f.key}"]`,root);v[f.key]=f.options?e.value:Number(e.value);let o=$(`[data-out="${f.key}"]`,root);if(o)o.textContent=`${v[f.key]} ${f.unit}`});let result=render(v);$('.result',root).innerHTML=result[0];$('.visual',root).innerHTML=result[1]||'';};root.addEventListener('input',refresh);root.addEventListener('change',refresh);$('button',root).onclick=()=>{fields.forEach(f=>$(`[data-key="${f.key}"]`,root).value=f.value);refresh()};refresh();}
+lab('yield','01 · Rendimiento según duración','Modelo probabilístico ilustrativo de eventos independientes con tasa constante; no estima sensibilidad clínica real.',[range('rate','Tasa hipotética de eventos',.1,10,.1,2,'/h'),range('min','Duración',10,180,5,30,'min')],v=>{let p=1-Math.exp(-v.rate*v.min/60);return [`Probabilidad teórica de ≥1 evento: ${fmt(100*p,1)}%. P = 1 − exp(−λt), λ en eventos/h y t en horas.`,`<progress max="1" value="${p}" style="width:100%;accent-color:var(--accent)"></progress><p class="note">Las descargas reales pueden agruparse, depender del sueño y no seguir un proceso de Poisson.</p>`]});
+lab('bridge','02 · Puente de gel','La mezcla simétrica aproxima dos potenciales vecinos; no es un circuito anatómico completo.',[range('mix','Mezcla entre electrodos',0,50,5,0,'%')],v=>{let k=v.mix/100,a=t=>20*sin(9,t)+30*gauss(t,1,.05),b=t=>12*sin(9,t+.03),x=t=>(1-k)*a(t)+k*b(t),y=t=>(1-k)*b(t)+k*a(t);return [`Diferencia residual: ${100-2*v.mix}% de la original.`,graph([['F3',x],['C3',y],['F3−C3',t=>x(t)-y(t)]],2,.65)]});
+lab('cmrr','03 · Impedancia y rechazo del ruido','Modelo resistivo de dos entradas con interferencia común de 50 Hz. Se muestra el residuo por desequilibrio y la contribución nominal del amplificador.',[range('z1','Contacto A',1,50,1,5,'kΩ'),range('z2','Contacto B',1,50,1,20,'kΩ'),range('zin','Impedancia de entrada',10,1000,10,100,'MΩ'),range('cm','Ruido común',1,100,1,20,'mV'),range('db','CMRR nominal',60,120,5,100,'dB')],v=>{let a=v.zin*1000/(v.zin*1000+v.z1),b=v.zin*1000/(v.zin*1000+v.z2),r=v.cm*1000*(a-b),n=v.cm*1000*10**(-v.db/20);return [`Residuo por desequilibrio: ${fmt(Math.abs(r))} µV; residuo nominal: ${fmt(n)} µV. Suma máxima idealizada: ${fmt(Math.abs(r)+n)} µV.`,graph([['EEG ideal',t=>12*sin(10,t)],['Con interferencia',t=>12*sin(10,t)+(Math.abs(r)+n)*sin(50,t)]],.5,.7)]});
+lab('measure','04 · Medición 10–20','Calcula distancias acumuladas sobre el arco sagital y transversal, no coordenadas cartesianas.',[range('s','Arco nasion–inion',28,44,.5,36,'cm'),range('t','Arco preauricular',28,44,.5,36,'cm')],v=>{let points=[['Fpz',.1],['Fz',.3],['Cz',.5],['Pz',.7],['Oz',.9]];return [`Cz: ${fmt(v.s*.5,1)} cm desde nasion y ${fmt(v.t*.5,1)} cm desde preauricular izquierdo.`,`<svg viewBox="0 0 720 125"><path d="M40 95 Q360 -55 680 95" class="trace"/>${points.map(([n,x])=>`<circle cx="${40+640*x}" cy="${95-300*x*(1-x)}" r="5" fill="var(--accent)"/><text x="${40+640*x}" y="${80-300*x*(1-x)}" text-anchor="middle">${n} · ${fmt(v.s*x,1)} cm</text>`).join('')}<text x="30" y="116">Nasion</text><text x="690" y="116" text-anchor="end">Inion</text></svg><p>C3 = ${fmt(v.t*.3,1)} cm; C4 = ${fmt(v.t*.7,1)} cm desde preauricular izquierdo.</p>`]});
+const electrodes=[['Fp1',-1,-3],['Fp2',1,-3],['F7',-2.6,-2],['F3',-1.3,-1.7],['Fz',0,-1.7],['F4',1.3,-1.7],['F8',2.6,-2],['T7',-3,0],['C3',-1.4,0],['Cz',0,0],['C4',1.4,0],['T8',3,0],['P7',-2.6,2],['P3',-1.3,1.7],['Pz',0,1.7],['P4',1.3,1.7],['P8',2.6,2],['O1',-1,3],['O2',1,3],['F9',-3.5,-2],['F10',3.5,-2],['T9',-3.8,0],['T10',3.8,0],['P9',-3.5,2],['P10',3.5,2]];
+lab('map','05 · Cobertura espacial','Mapa esquemático superior; las posiciones inferiores están desplazadas lateralmente para hacerlas visibles.',[choice('mode','Matriz',[['19','10–20: 19'],['25','IFCN: 25']],'25'),choice('loc','Campo de ejemplo',[['left','Temporal inferior izquierda'],['central','Central izquierda'],['right','Temporal inferior derecha']])],v=>{let pos=v.loc==='left'?[-3.4,-1]:v.loc==='right'?[3.4,-1]:[-1.4,0];let els=electrodes.slice(0,+v.mode);let xy=(x,y)=>[360+x*57,170+y*43];let [cx,cy]=xy(...pos);return [`${els.length} electrodos. Los colores muestran proximidad a una fuente sintética, no una sensibilidad clínica calculada.`,`<svg viewBox="0 0 720 340"><ellipse cx="360" cy="170" rx="190" ry="155" fill="none" stroke="currentColor"/><path d="M345 16 L360 2 L375 16" class="gridline"/><circle cx="${cx}" cy="${cy}" r="54" fill="#d47a52" opacity=".15"/>${els.map(([n,x,y])=>{let [a,b]=xy(x,y),g=Math.exp(-((x-pos[0])**2+(y-pos[1])**2)/2);return `<circle cx="${a}" cy="${b}" r="8" fill="var(--accent)" opacity="${.25+.75*g}"/><text x="${a}" y="${b-13}" text-anchor="middle">${n}</text>`}).join('')}</svg>`]});
+lab('montage','06 · Montajes y referencia activa','Potenciales de cinco electrodos y una referencia idealizada; la onda negativa se dibuja hacia arriba.',[choice('mode','Montaje',[['bip','Bipolar longitudinal'],['ref','Referencial'],['avg','Promedio de cinco']]),range('c','Potencial de C3',-120,120,5,-100,'µV'),range('ref','Actividad de referencia',-100,100,5,0,'µV')],v=>{let n=['Fp1','F3','C3','P3','O1'],a=[-5,-15,v.c,-25,-5],avg=a.reduce((s,x)=>s+x,0)/5,channels=v.mode==='bip'?a.slice(0,4).map((x,i)=>[n[i]+'−'+n[i+1],x-a[i+1]]):a.map((x,i)=>[n[i]+'−'+(v.mode==='ref'?'R':'AVG'),x-(v.mode==='ref'?v.ref:avg)]);return [channels.map(([n,x])=>`${n}: ${fmt(x,0)} µV`).join(' · '),graph(channels.map(([n,x])=>[n,t=>x*gauss(t,.8,.04)+2*sin(9,t)]),1.6,.3)]});
+lab('adc','07 · Cuantificación y saturación','Rango de entrada bipolar ideal. El trazado cuantificado se recorta al superar los límites.',[choice('bits','Bits',[['4','4 (didáctico)'],['8','8'],['12','12'],['16','16'],['24','24']],'8'),range('span','Rango total',100,2000,100,400,'µV'),range('a','Amplitud',10,500,10,150,'µV')],v=>{let d=v.span/2**Number(v.bits),a=t=>v.a*sin(3,t),q=t=>Math.max(-v.span/2,Math.min(v.span/2-d,Math.round(a(t)/d)*d));return [`Paso ideal: ${fmt(d,5)} µV; ${v.a>=v.span/2?'existe riesgo de recorte.':'señal dentro del rango.'}`,graph([['Original',a],['Digitalizada',q]],1,35/Math.max(v.a,v.span/2))]});
+lab('alias','08 · Muestreo y aliasing','Sinusoide y muestras a intervalos uniformes. La frecuencia aparente no permite identificar de forma única la original.',[range('f','Frecuencia original',5,180,5,70,'Hz'),range('fs','Muestreo',20,500,10,100,'Hz')],v=>{let alias=v.f-Math.round(v.f/v.fs)*v.fs,sec=.2;return [`Nyquist: ${v.fs/2} Hz · frecuencia aparente: ${Math.abs(alias)} Hz. ${v.f>=v.fs/2?'Muestreo insuficiente o límite de Nyquist.':'Cumple criterio teórico.'}`,`<svg viewBox="0 0 720 170"><line x1="20" x2="700" y1="80" y2="80" class="gridline"/>${[[v.f,''],[alias,'secondary']].map(([f,c])=>`<path class="trace ${c}" d="${Array.from({length:1201},(_,i)=>`${i?'L':'M'}${20+i/1200*680},${80-48*sin(f,i/1200*sec)}`).join(' ')}"/>`).join('')}${Array.from({length:Math.floor(v.fs*sec)+1},(_,i)=>`<circle cx="${20+i/v.fs/sec*680}" cy="${80-48*sin(v.f,i/v.fs)}" r="3" fill="var(--accent)"/>`).join('')}<text x="20" y="155">0 s</text><text x="700" y="155" text-anchor="end">0,2 s</text></svg>`]});
+lab('filter','09 · Filtros y morfología','Simulación de filtros RC causales de primer orden, aplicada a señal sintética con delta, alfa, punta y ruido de red. No representa filtros propietarios.',[choice('hp','Paso alto',[['0.1','0,1 Hz'],['0.5','0,5 Hz'],['1','1 Hz'],['3','3 Hz'],['5','5 Hz']],'0.5'),choice('lp','Paso bajo',[['15','15 Hz'],['30','30 Hz'],['70','70 Hz'],['100','100 Hz']],'70')],v=>{let fs=1000,dt=1/fs,ah=1/(1+2*Math.PI*+v.hp*dt),al=2*Math.PI*+v.lp*dt/(1+2*Math.PI*+v.lp*dt),x=[],y=[],prev=0,h=0,l=0;for(let i=0;i<4001;i++){let t=i/fs,s=20*sin(1,t)+8*sin(10,t)-35*gauss(t,1.5,.018)+5*sin(50,t);h=ah*(h+s-prev);l+=al*(h-l);prev=s;x.push(s);y.push(l)}let get=(a,t)=>a[Math.min(a.length-1,Math.round((t+1)*fs))];let g=f=>1/Math.sqrt(1+(+v.hp/f)**2)/Math.sqrt(1+(f/+v.lp)**2);return [`Ganancia teórica analógica a 1 Hz: ${fmt(g(1)*100,1)}%; a 30 Hz: ${fmt(g(30)*100,1)}%.`,graph([['Original',t=>get(x,t)],['Filtrada',t=>get(y,t)]],3,.7)]});
+lab('scale','10 · Sensibilidad y base de tiempos','Escalas de papel equivalentes; en pantalla las distancias se representan de forma relativa.',[range('a','Amplitud basal a pico',10,150,5,70,'µV'),range('s','Sensibilidad',2,20,1,7,'µV/mm'),range('f','Frecuencia',1,20,1,10,'Hz'),range('time','Ventana de tiempo',1,10,1,3,'s')],v=>[`Deflexión: ${fmt(v.a/v.s,1)} mm; periodo: ${fmt(1000/v.f,1)} ms; ${v.f*v.time} ciclos en ventana.`,graph([['EEG',t=>v.a*sin(v.f,t)]],v.time,Math.min(2/v.s,38/v.a))]);
+lab('workflow','11 · Decisión de protocolo','Escenarios simulados, no algoritmo de prescripción.',[choice('case','Situación',[['first','Primera crisis no provocada'],['sleep','Sospecha persistente con rutina normal'],['events','Eventos motores frecuentes'],['icu','Confusión tras estatus convulsivo'],['contra','Embarazo y solicitud de HV']])],v=>{let m={first:'Rutina precoz con activaciones si proceden; considerar estudio adicional si negativo.',sleep:'EEG con sueño o ambulatorio según semiología y acceso.',events:'Vídeo-EEG con canales EMG dirigidos y captura de episodio habitual.',icu:'EEG urgente y valorar continuo; comunicar hallazgos críticos.',contra:'Omitir hiperventilación según guía; documentar contraindicación y adaptar protocolo.'};return [m[v.case],'']});
+lab('hv','12 · Interpretación de hiperventilación','Trazados sintéticos estáticos; no realizar hiperventilación durante el uso.',[choice('case','Patrón',[['base','Basal'],['slow','Enlentecimiento fisiológico'],['sw','Punta-onda generalizada']])],v=>{let base=t=>7*sin(10,t),s=t=>v.case==='slow'?25*sin(2.5,t)+base(t):v.case==='sw'?-30*gauss(t%(.333),.08,.018)+19*gauss(t%(.333),.2,.06):base(t);return [v.case==='slow'?'Build-up sin punta definida: evaluar contexto y respuesta.':v.case==='sw'?'Patrón punta-onda: comprobar correlato clínico y actuar según protocolo.':'Fondo basal de ejemplo.',graph([['F3−C3',s],['F4−C4',t=>s(t)*.85],['O1−R',t=>s(t)*.6]],3,.9)]});
+lab('photic','13 · Respuestas a estimulación luminosa','Solo gráficos estáticos; no hay destellos ni estímulos visuales periódicos en tiempo real.',[choice('case','Respuesta',[['drive','Arrastre occipital'],['muscle','Fotomiogénica'],['ppr','Fotoparoxística']])],v=>{let base=t=>4*sin(9,t),b=t=>v.case==='ppr'?-30*gauss(t%.25,.06,.012)+15*gauss(t%.25,.16,.04):v.case==='muscle'?18*gauss(t%.1,.03,.008)*sin(65,t):base(t),o=t=>v.case==='drive'?20*sin(10,t):v.case==='ppr'?b(t)*.8:base(t);return [v.case==='drive'?'Predominio posterior sin morfología epileptiforme.':v.case==='muscle'?'Predominio anterior muscular ligado al estímulo.':'Descargas generalizadas: detener estímulo en contexto clínico y documentar.',graph([['Frontal',b],['Occipital',o],['Marca estímulo',t=>-15*gauss(t%.1,.025,.004)]],1,.9)]});
+lab('poly','14 · Correlación poligráfica','Compara señales simultáneas para reconocer artefactos.',[choice('case','Evento',[['blink','Parpadeo'],['heart','Artefacto ECG'],['motor','Contracción muscular']])],v=>{let e=t=>25*gauss(t,.7,.08),c=t=>-22*gauss(t%.8,.15,.018),m=t=>t>.7&&t<1.3?10*sin(45,t)+7*sin(67,t):0;let a=t=>5*sin(10,t)+(v.case==='blink'?e(t):v.case==='heart'?c(t):m(t));return ['Comparar temporalmente EEG y canal auxiliar; una coincidencia aislada no demuestra causalidad.',graph([['EEG',a],['EOG',v.case==='blink'?e:t=>0],['ECG',c],['EMG',v.case==='motor'?m:t=>0]],2,1)]});
+lab('artifact','15 · Atlas sintético de artefactos','Cambia el artefacto y comprueba su distribución y la pista técnica.',[choice('case','Tipo',[['blink','Parpadeo'],['pop','Electrodo C3'],['mains','Red 50 Hz'],['emg','Muscular'],['sweat','Sudor']])],v=>{let base=t=>5*sin(10,t),a=t=>v.case==='blink'?28*gauss(t,1,.12):v.case==='pop'?-32*gauss(t,1,.02):v.case==='mains'?9*sin(50,t):v.case==='emg'?10*sin(40,t)+7*sin(67,t):20*sin(.4,t);let factors=v.case==='pop'?[0,-1,1,0]:v.case==='blink'?[1,.4,.05,0]:v.case==='emg'?[1,.7,.2,.1]:[1,.7,.8,.5];return [{blink:'Correlacionar con EOG/vídeo.',pop:'Revisar C3 y campo en referencial.',mains:'Revisar impedancias y fuente ambiental.',emg:'Comprobar relajación y vídeo.',sweat:'Revisar piel y deriva lenta.'}[v.case],graph(['Fp1−F3','F3−C3','C3−P3','P3−O1'].map((n,i)=>[n,t=>base(t+i*.01)+factors[i]*a(t)]),2,.9)]});
+lab('burden','16 · Carga ictal en una hora','Supone crisis electrográficas ya confirmadas, separadas y completamente contenidas en una ventana de 60 minutos.',[range('n','Número de crisis',0,12,1,6),range('d','Duración de cada crisis',10,300,10,120,'s'),range('continuous','Mayor episodio continuo (adicional, fuera del cálculo)',0,15,1,0,'min')],v=>{let b=v.n*v.d/3600*100;return [`Carga: ${fmt(b,1)}% (${fmt(v.n*v.d/60,1)} min). ${b>=20||v.continuous>=10?'Cumple al menos un umbral de estatus electrográfico si se confirman las premisas.':'No alcanza estos umbrales en la ventana modelada.'}`,`<progress value="${b}" max="100" style="width:100%;accent-color:var(--accent)"></progress><p class="note">El episodio continuo adicional se evalúa por separado. La clínica puede modificar la clasificación.</p>`]});
+const questions=[
+['¿Qué modalidad elegir ante sospecha de crisis no convulsivas tras estatus convulsivo?',['EEG continuo si indicado','Solo EEG anual','EMG de extremidades'],0,'Una muestra breve puede no detectar crisis intermitentes.'],
+['¿Qué mide un canal EEG?',['Potencial absoluto','Diferencia entre dos entradas','Corriente intracelular'],1,'El registro es diferencial.'],
+['¿Qué representa una impedancia de 3 kΩ?',['Garantía de señal válida','Medición de contacto que debe interpretarse junto a calidad','Amplitud cerebral'],1,'Puede coexistir un puente de gel o artefactos.'],
+['Dos electrodos unidos por gel producen:',['Mayor resolución','Aumento garantizado de amplitud','Reducción de diferencias entre ambos'],2,'El puente eléctrico puede aplanar un canal bipolar.'],
+['¿Qué aumenta el residuo de interferencia común?',['Desequilibrio de impedancias','Simetría de contactos','Etiquetado correcto'],0,'Convierte ruido común en diferencial.'],
+['CMRR de 100 dB equivale idealmente a:',['100:1','100 000:1','1 000:1'],1,'10^(100/20)=100 000.'],
+['¿Dónde está Cz en el arco nasion–inion?',['20%','30%','50%'],2,'Es el punto medio del arco.'],
+['¿Qué electrodos amplían cobertura inferior temporal?',['F9/T9/P9 y F10/T10/P10','Fpz y Oz exclusivamente','C3 y C4'],0,'Son seis electrodos adicionales de la matriz IFCN.'],
+['Una inversión de fase identifica:',['Zona epileptógena exacta','Extremo local de potencial en el montaje','Siempre artefacto'],1,'La fuente anatómica depende del campo y conducción.'],
+['¿Qué ocurre con referencia activa?',['Puede contaminar múltiples canales','No afecta la señal','Solo altera el vídeo'],0,'El potencial de referencia se resta en cada canal.'],
+['Si un amplificador satura, cambiar sensibilidad:',['Recupera muestras originales','No recupera información perdida','Aumenta frecuencia de muestreo'],1,'El recorte de adquisición es irreversible.'],
+['ADC ideal de 12 bits:',['12 niveles','256 niveles','4096 niveles'],2,'2^12=4096.'],
+['A 256 Hz de muestreo, Nyquist es:',['128 Hz','256 Hz','512 Hz'],0,'fs/2.'],
+['Una señal de 70 Hz muestreada a 100 Hz puede aparecer a:',['30 Hz','70 Hz sin ambigüedad','170 Hz'],0,'Plegamiento a |70−100|.'],
+['Aumentar paso alto de 0,5 a 5 Hz puede:',['Atenuar delta','Aumentar duración real de crisis','Mejorar necesariamente diagnóstico'],0,'Atenúa componentes lentos.'],
+['Bajar paso bajo de 70 a 15 Hz puede:',['Hacer más visibles todas las puntas','Redondear puntas y ocultar actividad rápida','Cambiar la fuente cerebral'],1,'Se pierde contenido rápido.'],
+['Una onda de 70 µV a 7 µV/mm ocupa:',['7 mm','10 mm','70 mm'],1,'70/7=10 mm.'],
+['Duración mínima rutinaria orientativa IFCN/ILAE:',['5 min','20 min','2 h'],1,'No incluye preparación y puede requerir ampliación.'],
+['Embarazo y HV de rutina:',['Realizar siempre','Omitir según contraindicación de guía','Hacer sin supervisión'],1,'Documentar y adaptar estudio.'],
+['El arrastre fótico occipital es:',['Siempre crisis','Respuesta fisiológica posible','Artefacto cardíaco'],1,'Puede seguir frecuencia o armónicos del estímulo.'],
+['Ante respuesta fotoparoxística generalizada:',['Esperar a que se autosostenga','Detener estímulo según protocolo','Aumentar frecuencia automáticamente'],1,'Priorizar seguridad.'],
+['Un evento motor sin correlato superficial:',['Excluye epilepsia','Confirma origen funcional','Requiere correlación clínica y técnica'],2,'Fuentes pequeñas o profundas pueden no detectarse.'],
+['Artefacto periódico coincidente con QRS:',['Sugiere ECG','Demuestra punta cortical','Siempre indica epilepsia'],0,'Comparar con canal ECG.'],
+['Doce minutos de crisis electrográficas en una hora equivalen a:',['10%','20%','50%'],1,'12/60×100=20%; umbral de carga de estatus electrográfico.'],
+['¿Qué se debe publicar en GitHub para formación?',['Vídeo identificable','Datos clínicos sin autorización','Trazados sintéticos o recursos autorizados'],2,'La privacidad y autorización institucional son esenciales.'],
+['¿Cómo redactar un EEG limitado por artefacto?',['Normal sin matices','Describir segmentos evaluables y limitación','Diagnosticar epilepsia por defecto'],1,'La calidad condiciona el valor de la conclusión.']];
+let quiz=$('#quiz');quiz.className='lab';quiz.innerHTML=`<h3>26 preguntas de autoevaluación</h3><p id="score" aria-live="polite">0 / ${questions.length} respondidas</p>${questions.map(([q,opts,a,e],i)=>`<fieldset><legend>${i+1}. ${q}</legend>${opts.map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<p class="feedback" id="fb${i}" aria-live="polite"></p></fieldset>`).join('')}<button id="resetquiz">Reiniciar cuestionario</button>`;
+function score(){let answered=0,correct=0;questions.forEach((q,i)=>{let s=$(`input[name=q${i}]:checked`),f=$(`#fb${i}`);if(s){answered++;let ok=+s.value===q[2];correct+=Number(ok);f.textContent=(ok?'Correcto. ':'Incorrecto. ')+q[3];}else f.textContent='';});$('#score').textContent=`${answered}/${questions.length} respondidas · ${correct} correctas`;}
+quiz.addEventListener('change',score);$('#resetquiz').onclick=()=>{$$('input',quiz).forEach(e=>e.checked=false);score()};
+let skills=['Seleccionar modalidad según pregunta clínica','Comprobar seguridad, identificación y preparación','Medir arcos y colocar electrodos 10–20','Identificar cadenas temporales inferiores','Evaluar impedancias y puentes de gel','Explicar CMRR y saturación','Aplicar montajes bipolar y referencial','Interpretar inversión de fase y referencia activa','Elegir frecuencia de muestreo','Reconocer aliasing','Ajustar filtros sin ocultar patología','Medir amplitud, frecuencia y duración','Realizar protocolo de rutina supervisado','Reconocer contraindicaciones de activación','Distinguir arrastre fótico y PPR','Reconocer elementos de sueño','Seleccionar canales poligráficos','Caracterizar eventos con vídeo','Resolver artefactos comunes','Identificar indicaciones de cEEG','Cuantificar carga ictal','Adaptar técnica a población pediátrica','Conservar metadatos y datos originales','Redactar informe con limitaciones'];
+let checklist=$('#checklist');checklist.className='lab';checklist.innerHTML=`<p id="progressText"></p><progress id="progressBar" max="${skills.length}" value="0" style="width:100%;accent-color:var(--accent)"></progress>${skills.map((s,i)=>`<label class="option"><input type="checkbox" data-skill="${i}"> ${s}</label>`).join('')}<button id="resetSkills">Reiniciar progreso</button><p class="note">Guardado local en este navegador si está disponible; no sincroniza con Notion.</p>`;try{let stored=JSON.parse(localStorage.getItem('eegTema2Skills')||'[]');$$('input',checklist).forEach(e=>e.checked=stored.includes(e.dataset.skill));}catch(e){}function saveSkills(){let checked=$$('input:checked',checklist).map(e=>e.dataset.skill);$('#progressText').textContent=`${checked.length}/${skills.length} competencias`;$('#progressBar').value=checked.length;try{localStorage.setItem('eegTema2Skills',JSON.stringify(checked))}catch(e){}}checklist.addEventListener('change',saveSkills);$('#resetSkills').onclick=()=>{$$('input',checklist).forEach(e=>e.checked=false);saveSkills()};saveSkills();
+</script></body></html>
